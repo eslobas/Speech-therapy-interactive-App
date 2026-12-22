@@ -13,8 +13,7 @@ const therapistPatientSchema = new mongoose.Schema({
   },
   therapistCode: {
     type: String,
-    required: true,
-    unique: true
+    required: true // igual em todos os pacientes do mesmo terapeuta
   },
   joinedAt: {
     type: Date,

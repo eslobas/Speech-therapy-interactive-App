@@ -9,7 +9,8 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true
+    required: true,
+    select: false // o hash só sai da BD quando o login o pede
   },
   name: {
     type: String,
@@ -25,9 +26,10 @@ const userSchema = new mongoose.Schema({
     min: 0,
     max: 100
   },
+  // Terapeuta: o seu código de convite. Paciente: o código com que se registou.
   therapistCode: {
     type: String,
-    required: function() { return this.role === 'patient'; }
+    required: function() { return this.role !== 'admin'; }
   },
   avatar: {
     type: String,
@@ -45,5 +47,10 @@ const userSchema = new mongoose.Schema({
     default: Date.now
   }
 });
+
+userSchema.index(
+  { therapistCode: 1 },
+  { unique: true, partialFilterExpression: { role: 'therapist' } }
+);
 
 module.exports = mongoose.model('User', userSchema);
