@@ -5,7 +5,8 @@ practice *missions* and earn points; speech therapists track each patient's prog
 and leave notes. Built with **Node.js, Express and MongoDB**, with JWT authentication and
 role-based access control.
 
-![Node](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)
+[![CI](https://github.com/eslobas/Speech-therapy-interactive-App/actions/workflows/ci.yml/badge.svg)](https://github.com/eslobas/Speech-therapy-interactive-App/actions/workflows/ci.yml)
+![Node](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
 ![JWT](https://img.shields.io/badge/Auth-JWT-FB015B?logo=jsonwebtokens&logoColor=white)
@@ -30,14 +31,16 @@ role-based access control.
 ## 🧱 Architecture (layered)
 
 ```
-server.js
+server.js             entry point (env check, DB connection)
+app.js                Express app
   └─ src/
      ├─ config/        database connection (Mongoose)
      ├─ routes/        HTTP routes  → controllers
      ├─ controllers/   request handling / orchestration
      ├─ models/        Mongoose schemas (User, Mission, DailyMission, PatientProgress, …)
-     ├─ middlewares/   auth (JWT) + role-based authorization
-     └─ service/       domain logic (ranking)
+     ├─ middlewares/   auth (JWT), role-based authorization, input validation
+     ├─ service/       domain logic (ranking)
+     └─ utils/         async handler + central error handling
 ```
 
 ## 🔌 API reference
@@ -74,7 +77,7 @@ server.js
 
 ## 🚀 Getting started
 
-**Prerequisites:** Node.js 18+ and a running MongoDB instance.
+**Prerequisites:** Node.js 20+ and a running MongoDB instance.
 
 ```bash
 cd speech-therapy-backend
@@ -96,6 +99,16 @@ npm run dev                   # http://localhost:3000
 | `MONGODB_URI` | MongoDB connection string |
 | `JWT_SECRET` | secret used to sign JWTs |
 
+### Tests
+
+```bash
+npm test      # API tests against an in-memory MongoDB (downloaded on first run)
+```
+
+> **Upgrading an existing database:** drop the old unique index, which allowed only one patient per
+> therapist: `db.therapistpatients.dropIndex('therapistCode_1')`. Therapists registered before
+> this version have no saved code and must be given one.
+
 ## 🖼️ Interface
 
 UI concepts (Figma) live in [`docs/screenshots`](docs/screenshots).
@@ -109,7 +122,6 @@ layered architecture (routes / controllers / services / models / middlewares)
 
 - [ ] Frontend client (React) wired to this API
 - [ ] Audio capture for speech exercises (API key hooks already stubbed)
-- [ ] Automated tests (Jest + supertest)
 - [ ] OpenAPI/Swagger spec
 
 ---

@@ -1,41 +1,37 @@
-class RankingService {
-  static calculateDailyRanking(progressData) {
-    return progressData.map(patient => {
-      // Calcular percentagem de conclusão
-      const completionRate = Math.min(
-        (patient.completedMissions / 3) * 100, // 3 missões diárias
-        100
-      );
+const DAILY_GOAL = 3; // missões por dia
+const GOALS = { daily: DAILY_GOAL, weekly: DAILY_GOAL * 7 };
 
-      // Determinar número de estrelas
-      let stars = 0;
-      if (completionRate >= 90) stars = 5;
-      else if (completionRate >= 75) stars = 4;
-      else if (completionRate >= 60) stars = 3;
-      else if (completionRate >= 40) stars = 2;
-      else if (completionRate > 0) stars = 1;
+// Percentagem mínima do objetivo -> estrelas
+const STARS = [[90, 5], [75, 4], [60, 3], [40, 2]];
 
+const starsFor = (rate) => {
+  if (rate <= 0) return 0;
+  return STARS.find(([min]) => rate >= min)?.[1] ?? 1;
+};
+
+const periodStart = (period, now = new Date()) => {
+  if (!GOALS[period]) return new Date(0); // desde sempre
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  if (period === 'weekly') start.setDate(start.getDate() - 6); // hoje + 6 dias anteriores
+  return start;
+};
+
+/** Ordena por missões concluídas e, em caso de empate, por pontuação média. */
+const rankPatients = (patients, period) => {
+  const goal = GOALS[period];
+  return [...patients]
+    .sort((a, b) => b.completedMissions - a.completedMissions || b.avgScore - a.avgScore)
+    .map((patient, index) => {
+      // Sem período não há objetivo com que comparar
+      const completionRate = goal ? Math.min((patient.completedMissions / goal) * 100, 100) : null;
       return {
         ...patient,
+        rank: index + 1,
         completionRate,
-        stars,
-        rank: 0 // Será calculado depois
+        stars: completionRate === null ? null : starsFor(completionRate)
       };
-    }).sort((a, b) => b.completionRate - a.completionRate)
-      .map((item, index) => ({ ...item, rank: index + 1 }));
-  }
+    });
+};
 
-  static generateRankingMessage(rank, completionRate) {
-    if (rank === 1 && completionRate === 100) {
-      return 'Campeão! 100% das missões diárias feitas';
-    } else if (completionRate >= 90) {
-      return 'Excelente trabalho! Quase perfeito!';
-    } else if (completionRate >= 70) {
-      return 'Bom progresso! Continua assim!';
-    } else {
-      return 'Podes fazer melhor amanhã!';
-    }
-  }
-}
-
-module.exports = RankingService;
+module.exports = { rankPatients, periodStart };
